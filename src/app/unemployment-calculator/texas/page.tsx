@@ -1,19 +1,19 @@
 import type { Metadata } from 'next'
 import UnemploymentIllustration from '@/components/UnemploymentIllustration'
-import { estimateIllustrativeWeeklyAmount } from '@/lib/unemployment'
+import { estimateIllustrativeWeeklyAmount, TX_WBA } from '@/lib/unemployment'
 
 const faqItems = [
   {
     question: 'Does this calculator determine my Texas unemployment benefit?',
-    answer: 'No. This page provides an arithmetic illustration that divides entered highest-quarter wages by 25. It does not apply a verified current TWC benefit schedule or determine eligibility; TWC makes the official claim determination.',
+    answer: 'No. This page provides an arithmetic illustration that divides entered highest-quarter wages by 25. It applies the TWC weekly range and the divide-by-25 rule but does not determine eligibility; TWC makes the official claim determination.',
   },
   {
     question: 'How much unemployment can I receive in Texas?',
-    answer: 'Your amount depends on your claim and current Texas Workforce Commission rules. This page does not publish a verified current minimum or maximum; check TWC guidance and your monetary determination.',
+    answer: `TWC lists a weekly benefit amount between $${TX_WBA.min} and $${TX_WBA.max} for claims effective ${TX_WBA.effective}. Your amount depends on your base-period wages; check your TWC monetary determination.`,
   },
   {
     question: 'How long do Texas unemployment benefits last?',
-    answer: 'Payable duration depends on current program rules and your claim. This calculator does not estimate duration; check TWC guidance and your determination.',
+    answer: 'TWC sets your maximum benefit amount at the lesser of 26 times your weekly benefit amount or 27 percent of your base-period wages, so payable weeks depend on your claim. This calculator does not estimate duration; check your TWC determination.',
   },
   {
     question: 'Is Texas unemployment taxable?',
@@ -27,12 +27,12 @@ const faqItems = [
 
 export const metadata: Metadata = {
   title: 'Texas Unemployment Calculator | Illustrative Benefit Estimate',
-  description: 'Explore a simplified Texas unemployment calculation example. It does not apply a verified current TWC benefit schedule or determine eligibility, payable duration, or your official benefit.',
+  description: `Estimate your Texas weekly unemployment benefit: TWC range $${TX_WBA.min}–$${TX_WBA.max} from ${TX_WBA.effective}, highest quarter ÷ 25. Estimate only, not an official determination.`,
   keywords: 'texas unemployment calculator, texas unemployment benefits 2026, texas WBA calculator',
   alternates: { canonical: 'https://www.privatepaycheck.com/unemployment-calculator/texas' },
   openGraph: {
     title: 'Texas Unemployment Calculator | Illustrative Benefit Estimate',
-    description: 'Explore a simplified Texas unemployment calculation example. It does not apply a verified current TWC benefit schedule or determine eligibility, payable duration, or your official benefit.',
+    description: `Estimate your Texas weekly unemployment benefit: TWC range $${TX_WBA.min}–$${TX_WBA.max} from ${TX_WBA.effective}, highest quarter ÷ 25. Estimate only, not an official determination.`,
     url: 'https://www.privatepaycheck.com/unemployment-calculator/texas',
     siteName: 'PrivatePaycheck',
     locale: 'en_US',
@@ -42,14 +42,14 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Texas Unemployment Calculator | Illustrative Benefit Estimate',
-    description: 'Explore a simplified Texas unemployment calculation example. It does not apply a verified current TWC benefit schedule or determine eligibility, payable duration, or your official benefit.',
+    description: `Estimate your Texas weekly unemployment benefit: TWC range $${TX_WBA.min}–$${TX_WBA.max} from ${TX_WBA.effective}, highest quarter ÷ 25. Estimate only, not an official determination.`,
     images: ['/og-image.svg'],
   },
 }
 
 export default function Page() {
   const rows = [400, 600, 800, 1000, 1200, 1500].map((weeklyWage) => {
-    const modelAmount = estimateIllustrativeWeeklyAmount(weeklyWage * 13, 25);
+    const modelAmount = estimateIllustrativeWeeklyAmount(weeklyWage * 13, 25, TX_WBA);
     return [
       `$${weeklyWage.toLocaleString('en-US')}/wk`,
       `$${(weeklyWage * 52).toLocaleString('en-US')}/yr`,
@@ -81,10 +81,14 @@ export default function Page() {
         This page shows a simplified arithmetic example based on wages entered for a highest-paid quarter. It is not a verified TWC benefit calculation; official amounts, eligibility, and duration depend on current rules and your claim determination.
       </p>
 
-      <UnemploymentIllustration stateName="Texas" divisor={25} />
+      <div style={{ background:'rgba(34,197,94,0.08)', border:'1px solid rgba(34,197,94,0.35)', borderRadius:8, padding:'14px 18px', marginBottom:20, fontSize:15, lineHeight:1.7, color:'#e2e8f0' }}>
+        <strong>Texas weekly benefit range: ${TX_WBA.min}–${TX_WBA.max}</strong> (effective {TX_WBA.effective}, per the Texas Workforce Commission). TWC divides the wages from your highest-paid base-period quarter by 25 and rounds to the nearest dollar. Your total benefit is the lesser of 26 times your weekly amount or 27 percent of all base-period wages. Source: <a href={TX_WBA.source} target="_blank" rel="noreferrer" style={{ color:'#F5C842' }}>TWC eligibility and benefit amounts</a>, checked {TX_WBA.verifiedOn}.
+      </div>
+
+      <UnemploymentIllustration stateName="Texas" divisor={25} bounds={TX_WBA} />
 
       <div style={{ background:'rgba(245,200,66,0.08)', border:'1px solid rgba(245,200,66,0.3)', borderRadius:8, padding:'12px 16px', marginBottom:28, fontSize:14, color:'#fde68a' }}>
-        This model does not encode verified current minimum/maximum benefits or payable weeks. Confirm current rules and your determination with TWC.
+        This estimate applies only the TWC weekly range and the divide-by-25 rule. It does not check eligibility (including the TWC wage test of 37 times your weekly amount) or your payable weeks. Confirm your amounts in your TWC monetary determination.
       </div>
 
       <p style={{ color:'#94a3b8', fontSize:13, lineHeight:1.7, marginBottom:28 }}>
