@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { STATE_TAXES, STATE_SLUG_MAP } from '@/lib/taxRates2026';
+import { STATE_TAXES, STATE_SLUG_MAP, STATE_MIN_WAGE } from '@/lib/taxRates2026';
 
 export const metadata: Metadata = {
   title: 'Minimum Wage by State 2026 — All 50 States + DC',
-  description: 'Current minimum wage rates for all 50 US states and DC in 2026. See hourly, weekly, monthly and annual earnings. DC leads at $17.50/hr. Federal minimum: $7.25/hr.',
+  description: 'Current minimum wage rates for all 50 US states and DC in 2026. See hourly, weekly, monthly and annual earnings for every state. Federal minimum: $7.25/hr.',
   alternates: { canonical: 'https://www.privatepaycheck.com/minimum-wage' },
   robots: { index: true, follow: true },
   openGraph: {
@@ -14,49 +14,37 @@ export const metadata: Metadata = {
   },
 };
 
-const STATE_MIN_WAGE: Record<string, number> = {
-  al:7.25, ak:11.73, az:14.35, ar:11.00, ca:16.50, co:14.42, ct:16.35,
-  de:15.00, fl:13.00, ga:7.25,  hi:14.00, id:7.25,  il:15.00, in:7.25,
-  ia:7.25,  ks:7.25,  ky:7.25,  la:7.25,  me:14.65, md:15.00, ma:15.00,
-  mi:10.56, mn:10.85, ms:7.25,  mo:13.75, mt:10.55, ne:13.50, nv:12.00,
-  nh:7.25,  nj:15.49, nm:12.00, ny:16.00, nc:7.25,  nd:7.25,  oh:10.45,
-  ok:7.25,  or:14.70, pa:7.25,  ri:14.00, sc:7.25,  sd:11.50, tn:7.25,
-  tx:7.25,  ut:7.25,  vt:14.01, va:12.41, wa:16.28, wv:8.75,  wi:7.25,
-  wy:7.25,  dc:17.50,
-};
-
 const FEDERAL_MIN = 7.25;
+
+const wageOf = (slug: string): number => STATE_MIN_WAGE[STATE_SLUG_MAP[slug]]?.hourly ?? FEDERAL_MIN;
+const nameOf = (slug: string): string => STATE_TAXES[STATE_SLUG_MAP[slug]]?.name ?? slug;
+const slugsAll = Object.keys(STATE_SLUG_MAP);
+const ranked = slugsAll
+  .map((slug) => ({ slug, wage: wageOf(slug), name: nameOf(slug) }))
+  .sort((a, b) => b.wage - a.wage);
+const leader = ranked[0];
+const onlyStates = ranked.filter((r) => STATE_SLUG_MAP[r.slug] !== 'dc');
+const topState = onlyStates[0];
+const secondState = onlyStates[1];
+const aboveCount = ranked.filter((r) => r.wage > FEDERAL_MIN).length;
+const federalNames = ranked.filter((r) => r.wage <= FEDERAL_MIN).map((r) => r.name).sort();
+const money = (n: number) => n.toFixed(2);
+const yearly = (n: number) => Math.round(n * 2080).toLocaleString('en-US');
 
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: [
-    {
-      '@type': 'Question',
-      name: 'What is the federal minimum wage in 2026?',
-      acceptedAnswer: { '@type': 'Answer', text: 'The federal minimum wage is $7.25/hour in 2026. States can set higher rates — and over 30 states do. The highest state minimum wage is in Washington DC at $17.50/hour.' },
-    },
-    {
-      '@type': 'Question',
-      name: 'Which state has the highest minimum wage in 2026?',
-      acceptedAnswer: { '@type': 'Answer', text: 'Washington DC has the highest minimum wage at $17.50/hour in 2026. Among US states, California leads at $16.50/hour, followed by Connecticut at $16.35/hour and Washington State at $16.28/hour.' },
-    },
-    {
-      '@type': 'Question',
-      name: 'Which states follow the federal minimum wage in 2026?',
-      acceptedAnswer: { '@type': 'Answer', text: 'States that follow the federal minimum wage of $7.25/hour include Alabama, Georgia, Idaho, Indiana, Iowa, Kansas, Kentucky, Louisiana, Mississippi, New Hampshire, North Carolina, North Dakota, Oklahoma, Pennsylvania, South Carolina, Tennessee, Texas, Utah, Wisconsin, and Wyoming.' },
-    },
-    {
-      '@type': 'Question',
-      name: 'How much is minimum wage per year in 2026?',
-      acceptedAnswer: { '@type': 'Answer', text: "At the federal minimum wage of $7.25/hour, a full-time worker (40 hrs/week, 52 weeks) earns $15,080/year before taxes. At California's $16.50/hour, that rises to $34,320/year. Use our state pages to see exact take-home pay after taxes." },
-    },
+    { '@type': 'Question', name: 'What is the federal minimum wage in 2026?', acceptedAnswer: { '@type': 'Answer', text: `The federal minimum wage is $${FEDERAL_MIN}/hour in 2026. States can set higher rates, and ${aboveCount} of the 51 jurisdictions listed here do. The highest rate listed is ${leader.name} at $${money(leader.wage)}/hour.` } },
+    { '@type': 'Question', name: 'Which state has the highest minimum wage in 2026?', acceptedAnswer: { '@type': 'Answer', text: `${leader.name} has the highest minimum wage at $${money(leader.wage)}/hour. Among the 50 states, ${topState.name} leads at $${money(topState.wage)}/hour, followed by ${secondState.name} at $${money(secondState.wage)}/hour.` } },
+    { '@type': 'Question', name: 'Which states follow the federal minimum wage in 2026?', acceptedAnswer: { '@type': 'Answer', text: `States that follow the federal minimum wage of $${FEDERAL_MIN}/hour include ${federalNames.join(', ')}.` } },
+    { '@type': 'Question', name: 'How much is minimum wage per year in 2026?', acceptedAnswer: { '@type': 'Answer', text: `At the federal minimum wage of $${FEDERAL_MIN}/hour, a full-time worker (40 hours a week, 52 weeks) earns $${yearly(FEDERAL_MIN)} per year before taxes. At ${topState.name}'s $${money(topState.wage)}/hour, that is $${yearly(topState.wage)} per year.` } },
   ],
 };
 
 export default function MinWageHubPage() {
-  const slugs = Object.keys(STATE_SLUG_MAP);
-  const getWage = (slug: string) => STATE_MIN_WAGE[slug] ?? FEDERAL_MIN;
+  const slugs = slugsAll;
+  const getWage = wageOf;
 
   return (
     <main style={{ minHeight: '100vh', background: '#091526', color: 'white', fontFamily: 'system-ui,sans-serif' }}>
@@ -87,7 +75,7 @@ export default function MinWageHubPage() {
             Minimum Wage by State 2026
           </h1>
           <p style={{ fontSize: '17px', opacity: 0.65, maxWidth: '600px', margin: '0 auto', lineHeight: 1.7 }}>
-            The federal minimum wage is ${FEDERAL_MIN}/hour but 30+ states pay more. DC leads at $17.50/hr, California at $16.50/hr. Find your state below.
+            The federal minimum wage is ${FEDERAL_MIN}/hour, but {aboveCount} of the 51 jurisdictions listed here pay more. {leader.name} leads at ${money(leader.wage)}/hr, and among the 50 states {topState.name} leads at ${money(topState.wage)}/hr. Find your state below.
           </p>
         </div>
 
@@ -104,7 +92,7 @@ export default function MinWageHubPage() {
         <h2 style={{ fontSize: '20px', fontWeight: 800, marginBottom: '20px' }}>All 50 States — 2026 Minimum Wage</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(180px,1fr))', gap: '10px' }}>
           {slugs.map(slug => {
-            const st = STATE_TAXES[slug];
+            const st = STATE_TAXES[STATE_SLUG_MAP[slug]];
             const wage = getWage(slug);
             const aboveFederal = wage > FEDERAL_MIN;
             return (
