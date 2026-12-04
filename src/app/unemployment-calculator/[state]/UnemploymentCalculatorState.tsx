@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import StatHighlightCards from '../../../components/StatHighlightCards';
 import CalculatorResultActions from '../../../components/CalculatorResultActions';
+import { PA_UC } from '@/lib/unemployment';
 
 interface Props {
   stateName: string;
@@ -49,10 +50,24 @@ export default function UnemploymentCalculatorState({
         <strong style={{ color: '#e8edf8' }}>{'$' + maxWeekly}</strong>. These are model assumptions, not a verified current state schedule. Check the state agency for current limits, duration, eligibility, and your official determination.
       </p>
 
+      {stateSlug === 'pennsylvania' && (
+        <div style={{ background:'rgba(34,197,94,0.08)', border:'1px solid rgba(34,197,94,0.35)', borderRadius:12, padding:'16px 20px', marginBottom:24, color:'#e8edf8', fontSize:15, lineHeight:1.7 }}>
+          <strong>Pennsylvania official figures</strong> (Pennsylvania Department of Labor &amp; Industry, checked {PA_UC.verifiedOn})
+          <ul style={{ margin:'8px 0 0', paddingLeft:20 }}>
+            <li>Your weekly benefit rate is based on wages in your highest-paid base-year quarter and should equal about one-half of your full-time weekly wage, up to the maximum rate.</li>
+            <li>Maximum weekly benefit rate: {'$' + PA_UC.maxWeekly}. L&amp;I lists a payment of about {'$' + PA_UC.maxWeeklyAfterReduction} after a {PA_UC.reductionPct}% reduction.</li>
+            <li>Duration: your maximum benefit amount is your weekly rate times your credit weeks ({PA_UC.minCreditWeeks} to {PA_UC.maxCreditWeeks}), and cannot exceed {PA_UC.maxCreditWeeks} times the weekly rate.</li>
+            <li>Dependents allowance: up to {'$' + PA_UC.dependentsMaxPerWeek} per week.</li>
+            <li>Benefits are federal taxable income but are not taxed by Pennsylvania. You may choose {PA_UC.federalWithholdingPct}% federal withholding.</li>
+          </ul>
+          <div style={{ fontSize:13, marginTop:8 }}>Sources: <a href={PA_UC.sourceGuide} target="_blank" rel="noreferrer" style={{ color:'#7dd3fc' }}>PA Benefit Guide</a> and <a href={PA_UC.sourceFaq} target="_blank" rel="noreferrer" style={{ color:'#7dd3fc' }}>Weekly Benefit Rate FAQs</a>.</div>
+        </div>
+      )}
+
       <StatHighlightCards
         stats={[
-          { label: 'Site-model cap', value: '$' + maxWeekly, sublabel: 'not an official state limit' },
-          { label: 'Site-model duration', value: String(maxWeeks), sublabel: 'weeks; not an entitlement' },
+          { label: stateSlug === 'pennsylvania' ? 'Maximum weekly rate (PA L&I)' : 'Site-model cap', value: '$' + maxWeekly, sublabel: stateSlug === 'pennsylvania' ? 'official PA maximum rate' : 'not an official state limit' },
+          { label: stateSlug === 'pennsylvania' ? 'Maximum duration (PA L&I)' : 'Site-model duration', value: String(maxWeeks), sublabel: stateSlug === 'pennsylvania' ? 'weeks at most; 18 to 26 by credit weeks' : 'weeks; not an entitlement' },
           { label: 'Illustration rate', value: rate + '%', sublabel: 'not the state formula' },
         ]}
       />

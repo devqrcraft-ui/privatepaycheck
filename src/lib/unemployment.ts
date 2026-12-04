@@ -24,3 +24,16 @@ export function estimateIllustrativeWeeklyAmount(
   }
   return Math.floor(highestQuarterWages / divisor);
 }
+
+export const PA_UC = {
+  maxWeekly: 605,
+  maxWeeklyAfterReduction: 585,
+  reductionPct: 3.2,
+  minCreditWeeks: 18,
+  maxCreditWeeks: 26,
+  dependentsMaxPerWeek: 8,
+  federalWithholdingPct: 10,
+  verifiedOn: 'December 4, 2026',
+  sourceGuide: 'https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide',
+  sourceFaq: 'https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/using-the-uc-system/claimant-faqs/weekly-benefit-rate-faqs',
+} as const;
