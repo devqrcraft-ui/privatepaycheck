@@ -152,7 +152,7 @@ export const STATE_MIN_WAGE: Record<string, { hourly: number; tipped?: number; n
   nd: { hourly: 7.25, tipped: 4.86, notes: 'North Dakota follows federal minimum wage.' },
   oh: { hourly: 11.00, tipped: 5.50 },
   ok: { hourly: 7.25, tipped: 2.13, notes: 'Oklahoma follows federal minimum wage.' },
-  or: { hourly: 14.70, tipped: 14.70, notes: 'Oregon has no tipped minimum wage.', scheduled: 'Portland metro area: $15.45.' },
+  or: { hourly: 15.55, tipped: 15.55, notes: "Oregon's minimum wage depends on work location (July 1, 2026 to June 30, 2027): $16.80 Portland metro (inside the urban growth boundary), $15.55 standard, $14.55 non-urban counties. Tip credits are illegal in Oregon. Source: Oregon BOLI." },
   pa: { hourly: 7.25, tipped: 2.83, notes: 'Pennsylvania follows federal minimum wage.' },
   ri: { hourly: 16.00, tipped: 3.89 },
   sc: { hourly: 7.25, tipped: 2.13, notes: 'South Carolina follows federal minimum wage.' },
