@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { STATE_TAXES, STATE_SLUG_MAP, STATE_MIN_WAGE } from '@/lib/taxRates2026';
 import LinkCardGrid from '@/components/LinkCardGrid'
 
+const fmtWage = (n?: number) => (n == null || !isFinite(n) ? '—' : `$${n.toFixed(2)}`);
+
 
 export const dynamicParams = false;
 
@@ -16,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
   const st = STATE_TAXES[code];
   if (!st) return { title: 'Minimum Wage' };
   return {
-    title: `${st.name} Minimum Wage 2026: $${STATE_MIN_WAGE[code]?.hourly ?? 7.25}/hr`,
+    title: `${st.name} Minimum Wage 2026: ${fmtWage(STATE_MIN_WAGE[code]?.hourly ?? 7.25)}/hr`,
     description: `See the listed ${st.name} minimum wage for 2026 and gross earnings at common work schedules. Use a separate paycheck calculator for a modeled take-home estimate.`,
     openGraph: {
       title: `${st.name} Minimum Wage 2026`,
@@ -52,12 +54,12 @@ export default async function MinWagePage({ params }: { params: Promise<{ state:
         '@type': 'WebPage',
         name: `${st.name} Minimum Wage 2026`,
         url: `https://www.privatepaycheck.com/minimum-wage/${state}`,
-        description: `${st.name} minimum wage 2026: ${mw.hourly}/hr · ${annualFT.toLocaleString()}/year full-time. See monthly, weekly & tipped rates instantly.`,
+        description: `${st.name} minimum wage 2026: ${fmtWage(mw.hourly)}/hr · ${annualFT.toLocaleString()}/year full-time. See monthly, weekly & tipped rates instantly.`,
         mainEntity: {
           '@type': 'FAQPage',
           mainEntity: [
-            { '@type': 'Question', name: `What is the minimum wage in ${st.name} in 2026?`, acceptedAnswer: { '@type': 'Answer', text: `The minimum wage in ${st.name} is ${mw.hourly}/hour in 2026. Working full-time (40 hrs/week, 52 weeks), that equals ${annualFT.toLocaleString()}/year before taxes.` } },
-            { '@type': 'Question', name: `What is the tipped minimum wage in ${st.name}?`, acceptedAnswer: { '@type': 'Answer', text: mw.tipped === mw.hourly ? `${st.name} has no separate tipped minimum wage — all workers receive ${mw.hourly}/hour.` : `The tipped minimum wage in ${st.name} is ${mw.tipped}/hour. Employers must ensure total earnings (tips + wages) reach ${mw.hourly}/hour.` } },
+            { '@type': 'Question', name: `What is the minimum wage in ${st.name} in 2026?`, acceptedAnswer: { '@type': 'Answer', text: `The minimum wage in ${st.name} is ${fmtWage(mw.hourly)}/hour in 2026. Working full-time (40 hrs/week, 52 weeks), that equals ${annualFT.toLocaleString()}/year before taxes.` } },
+            { '@type': 'Question', name: `What is the tipped minimum wage in ${st.name}?`, acceptedAnswer: { '@type': 'Answer', text: mw.tipped === mw.hourly ? `${st.name} has no separate tipped minimum wage — all workers receive ${fmtWage(mw.hourly)}/hour.` : `The tipped minimum wage in ${st.name} is ${fmtWage(mw.tipped)}/hour. Employers must ensure total earnings (tips + wages) reach ${fmtWage(mw.hourly)}/hour.` } },
           ],
         },
       })}} />
@@ -93,7 +95,7 @@ export default async function MinWagePage({ params }: { params: Promise<{ state:
             {st.name} Minimum Wage 2026
           </h1>
           <div style={{ fontSize: 'clamp(40px,8vw,72px)', fontWeight: 900, color: '#4ade80', lineHeight: 1 }}>
-            ${mw.hourly}/hr
+            ${fmtWage(mw.hourly)}/hr
           </div>
           {mw.notes && <p style={{ fontSize: '14px', opacity: 0.6, maxWidth: '500px', margin: '12px auto 0', lineHeight: 1.6 }}>{mw.notes}</p>}
           {mw.scheduled && <p style={{ fontSize: '13px', color: '#fbbf24', marginTop: '8px' }}> {mw.scheduled}</p>}
@@ -101,7 +103,7 @@ export default async function MinWagePage({ params }: { params: Promise<{ state:
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '14px', marginBottom: '32px' }}>
           {[
-            { label: 'Per Hour', value: `${mw.hourly}`, color: '#4ade80' },
+            { label: 'Per Hour', value: fmtWage(mw.hourly), color: '#4ade80' },
             { label: 'Per Day (8h)', value: `${(mw.hourly * 8).toFixed(2)}`, color: '#818cf8' },
             { label: 'Per Week (40h)', value: `${weeklyFT}`, color: '#fbbf24' },
             { label: 'Per Month', value: `${monthlyFT.toLocaleString()}`, color: '#fb923c' },
@@ -116,9 +118,9 @@ export default async function MinWagePage({ params }: { params: Promise<{ state:
 
         {mw.tipped !== mw.hourly && mw.tipped && (
           <div style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.2)', borderRadius: '12px', padding: '20px', marginBottom: '24px' }}>
-            <h3 style={{ fontWeight: 700, marginBottom: '8px', color: '#fbbf24' }}> Tipped Minimum Wage: ${mw.tipped}/hour</h3>
+            <h3 style={{ fontWeight: 700, marginBottom: '8px', color: '#fbbf24' }}> Tipped Minimum Wage: ${fmtWage(mw.tipped)}/hour</h3>
             <p style={{ fontSize: '13px', opacity: 0.7, lineHeight: 1.6, margin: 0 }}>
-              Tipped employees in {st.name} can be paid ${mw.tipped}/hour, but total earnings including tips must reach ${mw.hourly}/hour. If tips don't cover the difference, the employer must make up the gap.
+              Tipped employees in {st.name} can be paid ${fmtWage(mw.tipped)}/hour, but total earnings including tips must reach ${fmtWage(mw.hourly)}/hour. If tips don't cover the difference, the employer must make up the gap.
             </p>
           </div>
         )}
@@ -128,9 +130,9 @@ export default async function MinWagePage({ params }: { params: Promise<{ state:
           <h2 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '20px' }}>{st.name} Minimum Wage FAQ 2026</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {[
-              { q: `What is the minimum wage in ${st.name} in 2026?`, a: `The ${st.name} minimum wage is ${mw.hourly}/hour in 2026. This applies to most employees. Working full-time (2,080 hours/year), a minimum wage worker earns ${annualFT.toLocaleString()}/year before taxes.` },
-              { q: `How much is ${st.name} minimum wage per year?`, a: `At ${mw.hourly}/hour, a full-time worker (40 hrs/week, 52 weeks) earns ${annualFT.toLocaleString()}/year gross before taxes. A state paycheck calculator can provide a separate estimate, but actual withholding and take-home pay depend on filing status, deductions, and individual circumstances.` },
-              { q: `Is ${st.name} minimum wage above federal minimum wage?`, a: aboveFederal ? `Yes — ${st.name}'s minimum wage of ${mw.hourly}/hour is above the federal minimum of ${FEDERAL_MIN_WAGE}/hour. The higher state rate applies.` : `${st.name} follows the federal minimum wage of ${FEDERAL_MIN_WAGE}/hour. State and federal minimums are the same.` },
+              { q: `What is the minimum wage in ${st.name} in 2026?`, a: `The ${st.name} minimum wage is ${fmtWage(mw.hourly)}/hour in 2026. This applies to most employees. Working full-time (2,080 hours/year), a minimum wage worker earns ${annualFT.toLocaleString()}/year before taxes.` },
+              { q: `How much is ${st.name} minimum wage per year?`, a: `At ${fmtWage(mw.hourly)}/hour, a full-time worker (40 hrs/week, 52 weeks) earns ${annualFT.toLocaleString()}/year gross before taxes. A state paycheck calculator can provide a separate estimate, but actual withholding and take-home pay depend on filing status, deductions, and individual circumstances.` },
+              { q: `Is ${st.name} minimum wage above federal minimum wage?`, a: aboveFederal ? `Yes — ${st.name}'s minimum wage of ${fmtWage(mw.hourly)}/hour is above the federal minimum of ${fmtWage(FEDERAL_MIN_WAGE)}/hour. The higher state rate applies.` : `${st.name} follows the federal minimum wage of ${fmtWage(FEDERAL_MIN_WAGE)}/hour. State and federal minimums are the same.` },
               { q: 'Who is exempt from minimum wage laws?', a: 'Some workers are exempt including certain farm workers, outside salespeople, and some apprentices/students.' + (mw.tipped && mw.tipped !== mw.hourly ? ' Tipped employees can be paid a lower direct wage if tips bring total compensation to minimum wage.' : '') },
             ].map(item => (
               <div key={item.q}>
