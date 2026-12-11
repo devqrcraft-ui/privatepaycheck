@@ -86,6 +86,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const stateSlugs = Object.keys(STATE_SLUG_MAP);
   const now = new Date('2026-10-21T00:00:00Z'); // update only when page content actually changes
   const updatedByAudit = new Date('2026-11-06T00:00:00Z');
+  const minWageUpdated = new Date('2026-12-04T00:00:00Z'); // state min-wage data corrected 2026-12-04 (OR/NJ/VA/NY + central table)
 
   return [
       { url: `https://www.privatepaycheck.com/compare-states-taxes`, lastModified: new Date('2026-08-21T00:00:00Z') },
@@ -144,7 +145,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     ...stateSlugs.map(slug => ({
       url: `${BASE_URL}/minimum-wage/${slug}`,
-      lastModified: now,
+      lastModified: minWageUpdated,
       changeFrequency: 'monthly' as const,
       priority: 0.75,
     })),
