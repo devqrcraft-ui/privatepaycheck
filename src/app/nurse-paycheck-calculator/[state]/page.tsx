@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { STATE_TAXES, STATE_SLUG_MAP, FEDERAL_BRACKETS_SINGLE, STANDARD_DEDUCTION } from '@/lib/taxRates2026';
 import { stateIncomeTax, statePayrollTax } from '@/lib/stateTax';
+import NurseSaveButtons from './NurseSaveButtons';
 
 
 export const dynamicParams = false;
@@ -190,11 +191,11 @@ export default async function Page({ params }: { params: Promise<{ state: string
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
 
-      <nav style={{ padding: '14px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.08)', background: 'rgba(0,0,0,0.3)', position: 'sticky', top: 0, zIndex: 100 }}>
+      <nav style={{ padding: '14px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', rowGap: '6px', borderBottom: '1px solid rgba(255,255,255,0.08)', background: 'rgba(0,0,0,0.3)', position: 'sticky', top: 0, zIndex: 100 }}>
         <Link href="/" style={{ fontWeight: 800, fontSize: '18px', color: 'white', textDecoration: 'none' }}>
           <span style={{ color: '#4ade80' }}>$</span> PrivatePaycheck
         </Link>
-        <div style={{ display: 'flex', gap: '16px', fontSize: '13px' }}>
+        <div style={{ display: 'flex', gap: '16px', fontSize: '13px', flexWrap: 'wrap' }}>
           <Link href="/nurse-paycheck-calculator" style={{ color: '#fbbf24', textDecoration: 'none', fontWeight: 700 }}>All States</Link>
           <Link href="/teacher-paycheck-calculator" style={{ color: '#a5b4fc', textDecoration: 'none' }}>Teacher</Link>
           <Link href="/unemployment-calculator" style={{ color: '#6ee7b7', textDecoration: 'none' }}>Unemployment</Link>
@@ -220,6 +221,12 @@ export default async function Page({ params }: { params: Promise<{ state: string
           All calculations happen in your browser — no account required.
         </p>
 
+        {code === 'tx' && (
+          <p style={{ fontSize: '14px', lineHeight: 1.7, opacity: 0.85, maxWidth: '680px', marginBottom: '24px' }}>
+            Texas check (11 December 2026): <a href="https://www.texas.gov/business-taxes/taxes" target="_blank" rel="noopener" style={{ color: '#4ade80' }}>Texas.gov</a> states Texas does not have a state personal income tax, while businesses may still face other state taxes depending on structure and activity — those are not modeled in this paycheck estimate. On the illustrative ${ns.median.toLocaleString()} salary this model estimates ${examples[1].annual.toLocaleString()} a year take-home (${examples[1].monthly.toLocaleString()}/month; single filer, standard deduction, no benefits or 401(k)).
+          </p>
+        )}
+
         <div style={{ background: 'rgba(74,222,128,0.08)', border: '1px solid rgba(74,222,128,0.25)', borderRadius: '14px', padding: '20px 24px', marginBottom: '36px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
           <div>
             <div style={{ fontWeight: 700, fontSize: '15px', marginBottom: '4px' }}>Use the Full Paycheck Calculator</div>
@@ -236,19 +243,20 @@ export default async function Page({ params }: { params: Promise<{ state: string
         <p style={{ fontSize: '14px', opacity: 0.6, marginBottom: '16px' }}>
           Salary inputs are examples, not current salary survey data. Each estimate assumes a single filer, standard deduction, and no benefits or pre-tax contributions; actual payroll can differ.
         </p>
+        <style>{`@media (max-width: 640px) { .nurse-tbl th, .nurse-tbl td { padding: 8px 6px !important; font-size: 12px !important; } .nurse-tbl .col-input { display: none; } }`}</style>
         <div style={{ overflowX: 'auto', marginBottom: '36px' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
+          <table className="nurse-tbl" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.15)' }}>
                 {['Illustrative input', 'Annual Gross', 'Estimated Annual Net', 'Estimated Monthly Net', 'Estimated Biweekly Net'].map(h => (
-                  <th key={h} style={{ padding: '10px 12px', textAlign: 'left', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em', opacity: 0.8, fontWeight: 700 }}>{h}</th>
+                  <th key={h} className={h === 'Illustrative input' ? 'col-input' : undefined} style={{ padding: '10px 12px', textAlign: 'left', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em', opacity: 0.8, fontWeight: 700 }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {examples.map((e, i) => (
                 <tr key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', background: i === 1 ? 'rgba(74,222,128,0.05)' : 'transparent' }}>
-                  <td style={{ padding: '12px', fontWeight: 600 }}>{e.label}</td>
+                  <td className="col-input" style={{ padding: '12px', fontWeight: 600 }}>{e.label}</td>
                   <td style={{ padding: '12px', opacity: 0.8 }}>{"$" + e.gross.toLocaleString()}</td>
                   <td style={{ padding: '12px', color: '#4ade80', fontWeight: 700 }}>{"$" + e.annual.toLocaleString()}</td>
                   <td style={{ padding: '12px' }}>{"$" + e.monthly.toLocaleString()}</td>
@@ -258,6 +266,17 @@ export default async function Page({ params }: { params: Promise<{ state: string
             </tbody>
           </table>
         </div>
+
+        <NurseSaveButtons
+          stateName={st.name}
+          slug={state}
+          code={code}
+          median={ns.median}
+          annual={examples[1].annual}
+          monthly={examples[1].monthly}
+          biweekly={examples[1].biweekly}
+          noTax={noTax}
+        />
 
         <h2 style={{ fontSize: '22px', fontWeight: 800, marginBottom: '16px' }}>
           What Affects Your Nurse Take-Home Pay in {st.name}
@@ -307,7 +326,7 @@ export default async function Page({ params }: { params: Promise<{ state: string
           ))}
         </div>
 
-        <p style={{ fontSize: '11px', opacity: 0.35, borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '16px' }}>
+        <p style={{ fontSize: '11px', opacity: 0.55, borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '16px' }}>
           Disclaimer: Estimates only. Based on 2026 IRS tax brackets, standard deduction, filing single. Actual take-home depends on W-4 withholding, pre-tax deductions, local taxes, and other factors. Not financial or tax advice.
         </p>
       </div>
